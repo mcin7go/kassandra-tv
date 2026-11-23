@@ -1,0 +1,303 @@
+{
+  "_comment": "Test household (fictional): the shape of a real Kassandra home.json.",
+  "floors": [
+    {
+      "id": "parter",
+      "name": "Parter"
+    },
+    {
+      "id": "pietro",
+      "name": "Piętro"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "salon",
+      "name": "Salon z kuchnią",
+      "floor": "parter",
+      "icon": "sofa",
+      "temperature": "sensor.0x1000000000001111_temperature",
+      "humidity": "sensor.0x1000000000001111_humidity",
+      "climate": "climate.salon_termostat",
+      "label": "Salon"
+    },
+    {
+      "id": "sien",
+      "name": "Sień",
+      "floor": "parter",
+      "icon": "door",
+      "temperature": "sensor.0x1000000000009901_temperature",
+      "humidity": "sensor.0x1000000000009901_humidity",
+      "climate": "climate.przedpokoj_termostat",
+      "label": "Sień"
+    },
+    {
+      "id": "lazienka_dol",
+      "name": "Łazienka na dole",
+      "floor": "parter",
+      "icon": "bath",
+      "temperature": "sensor.0x1000000000009902_temperature",
+      "humidity": "sensor.0x1000000000009902_humidity",
+      "climate": "climate.lazienka_dol_termostat",
+      "label": "Łaz. dół"
+    },
+    {
+      "id": "garaz",
+      "name": "Garaż",
+      "floor": "parter",
+      "icon": "car",
+      "temperature": "sensor.0x1000000000004444_temperature",
+      "humidity": "sensor.0x1000000000004444_humidity",
+      "climate": "climate.garaz_termostat",
+      "label": "Garaż"
+    },
+    {
+      "id": "sypialnia",
+      "name": "Sypialnia",
+      "floor": "pietro",
+      "icon": "bed",
+      "temperature": "sensor.0x1000000000009903_temperature",
+      "humidity": "sensor.0x1000000000009903_humidity",
+      "climate": "climate.sypialnia_termostat",
+      "label": "Sypialnia"
+    },
+    {
+      "id": "kuba",
+      "name": "Pokój Kuby",
+      "floor": "pietro",
+      "icon": "person",
+      "temperature": "sensor.0x1000000000002222_temperature",
+      "humidity": "sensor.0x1000000000002222_humidity",
+      "climate": "climate.kubatermo",
+      "label": "Kuba"
+    },
+    {
+      "id": "ola",
+      "name": "Pokój Oli",
+      "floor": "pietro",
+      "icon": "person",
+      "temperature": "sensor.0x1000000000009904_temperature",
+      "humidity": "sensor.0x1000000000009904_humidity",
+      "climate": "climate.olatermo",
+      "label": "Ola"
+    },
+    {
+      "id": "lazienka_gora",
+      "name": "Łazienka na górze",
+      "floor": "pietro",
+      "icon": "bath",
+      "temperature": "sensor.0x1000000000003333_temperature",
+      "humidity": "sensor.0x1000000000003333_humidity",
+      "climate": "climate.lazienka_gora_termostat",
+      "label": "Łaz. góra"
+    },
+    {
+      "id": "biuro",
+      "name": "Biuro",
+      "floor": "pietro",
+      "icon": "desk",
+      "temperature": "sensor.0x1000000000009905_temperature",
+      "humidity": "sensor.0x1000000000009905_humidity",
+      "climate": "climate.biuro_termostat",
+      "label": "Biuro"
+    }
+  ],
+  "house": {
+    "outdoor": [
+      "sensor.ebusd_broadcast_outsidetemp",
+      "sensor.ebusd_bai_outdoorstempsensor_temp",
+      "sensor.ebusd_700_displayedoutsidetemp"
+    ],
+    "outdoorAverage": "number.ebusd_700_outsidetempavg",
+    "weather": "weather.forecast_home",
+    "hotWater": "sensor.ebusd_700_hwcstoragetemp",
+    "boilerFlow": "sensor.ebusd_bai_flowtemp_temp",
+    "boilerReturn": "sensor.ebusd_bai_returntemp_temp",
+    "circuitFlow": "sensor.ebusd_700_hc1flowtemp",
+    "circuitDesired": "sensor.ebusd_700_hc1actualflowtempdesired"
+  },
+  "controls": {
+    "scenes": [
+      {
+        "entity": "scene.salon_jasne",
+        "label": "Salon · Jasne"
+      },
+      {
+        "entity": "scene.salon_relaks",
+        "label": "Salon · Relaks"
+      },
+      {
+        "entity": "scene.salon_czytanie",
+        "label": "Salon · Czytanie"
+      },
+      {
+        "entity": "scene.salon_kino",
+        "label": "Salon · Kino"
+      },
+      {
+        "entity": "scene.salon_zorza_polarna",
+        "label": "Salon · Zorza"
+      },
+      {
+        "entity": "scene.salon_cancun",
+        "label": "Salon · Cancun"
+      },
+      {
+        "entity": "scene.sypialnia_rano",
+        "label": "Sypialnia · Jasne"
+      },
+      {
+        "entity": "scene.taras_wieczor",
+        "label": "Taras · Lampka"
+      }
+    ],
+    "switches": [
+      {
+        "entity": "switch.0x1000000000009906",
+        "label": "Kredens"
+      },
+      {
+        "entity": "switch.lampa_stol_1",
+        "label": "Stół · Światło 1"
+      },
+      {
+        "entity": "switch.lampa_stol_2",
+        "label": "Stół · Światło 2"
+      }
+    ],
+    "lights": [
+      {
+        "entity": "light.extended_color_light_1",
+        "label": "Salon · Lampa 1"
+      },
+      {
+        "entity": "light.extended_color_light_2",
+        "label": "Salon · Lampa 2"
+      },
+      {
+        "entity": "light.hue_iris_1",
+        "label": "Salon · Iris"
+      },
+      {
+        "entity": "light.hue_color_lamp_1",
+        "label": "Salon · Lampa kolor"
+      },
+      {
+        "entity": "light.hue_lightstrip_plus_1",
+        "label": "Salon · Listwa"
+      },
+      {
+        "entity": "light.sypialnia",
+        "label": "Sypialnia · Światło"
+      },
+      {
+        "entity": "light.hue_white_lamp_1",
+        "label": "Łazienka dół"
+      },
+      {
+        "entity": "light.ola_ledy",
+        "label": "Ola · LED"
+      },
+      {
+        "entity": "light.kuba_ledy",
+        "label": "Kuba · LED"
+      },
+      {
+        "entity": "light.hue_color_lamp_2",
+        "label": "Taras · Lampa 1"
+      },
+      {
+        "entity": "light.hue_color_lamp_2_2",
+        "label": "Taras · Lampa 2"
+      }
+    ]
+  },
+  "dom": {
+    "quick": [
+      {
+        "entity": "switch.0x1000000000009906",
+        "label": "Kredens"
+      },
+      {
+        "entity": "switch.lampa_stol_1",
+        "label": "Stół · Światło 1"
+      },
+      {
+        "entity": "switch.lampa_stol_2",
+        "label": "Stół · Światło 2"
+      }
+    ],
+    "scenes": [
+      {
+        "entity": "scene.salon_jasne",
+        "label": "Jasne"
+      },
+      {
+        "entity": "scene.salon_relaks",
+        "label": "Relaks"
+      },
+      {
+        "entity": "scene.salon_czytanie",
+        "label": "Czytanie"
+      },
+      {
+        "entity": "scene.salon_kino",
+        "label": "Kino"
+      }
+    ]
+  },
+  "cameras": {
+    "camera.nvt_mainstream": {
+      "name": "Przed domem",
+      "ptz": "bottom",
+      "invertPan": true
+    }
+  },
+  "water": {
+    "meter": "sensor.wodomierz",
+    "today": "sensor.wodomierz_zuzycie_dzis_litry",
+    "month": "sensor.wodomierz_zuzycie_miesiac_litry",
+    "flow": "sensor.wodomierz_przeplyw",
+    "running": "binary_sensor.wodomierz_leci",
+    "alarms": "sensor.wodomierz_alarmy",
+    "battery": "sensor.wodomierz_bateria",
+    "rssi": "sensor.wodomierz_rssi",
+    "leak": "binary_sensor.lazienka_zalanie"
+  },
+  "solar": {
+    "powerAc": "sensor.inwerter_moc_czynna",
+    "powerDc": "sensor.inwerter_moc_wejsciowa",
+    "daily": "sensor.inwerter_dzienna_produkcja",
+    "monthly": "sensor.inwerter_miesieczny_uzysk",
+    "yearly": "sensor.inwerter_roczny_uzysk",
+    "total": "sensor.inwerter_calkowita_produkcja_energii",
+    "efficiency": "sensor.inwerter_sprawnosc",
+    "temp": "sensor.inwerter_temperatura_wewnetrzna",
+    "state": "sensor.inwerter_stan_inwertera",
+    "pvLink": "sensor.inwerter_status_polaczenia_pv",
+    "pv1Current": "sensor.inwerter_prad_pv_1",
+    "pv2Voltage": "sensor.inwerter_napiecie_pv_2",
+    "pv2Current": "sensor.inwerter_prad_pv_2",
+    "battSoc": "sensor.akumulator_1_stan_pojemnosci",
+    "battPower": "sensor.akumulator_1_moc_ladowania_rozladowania",
+    "battPackPower": "sensor.akumulator_1_pack_1_charge_discharge_power",
+    "battChargeDay": "sensor.akumulator_1_ladowania_dzienne",
+    "battDischargeDay": "sensor.akumulator_1_rozladowanie_dzienne",
+    "gridPower": "sensor.pomiar_mocy_moc_czynna",
+    "gridImport": "sensor.energia_z_sieci",
+    "gridDay": "sensor.siec_zuzycie_dzis",
+    "gridKwh": "sensor.siec_zuzycie_kwh",
+    "meterUse": "sensor.pomiar_mocy_zuzycie",
+    "meterExport": "sensor.pomiar_mocy_eksport",
+    "meterStatus": "sensor.pomiar_mocy_status_licznika",
+    "name": "Inwerter SUN2000",
+    "source": "Huawei · FusionSolar · HA"
+  },
+  "ford": {
+    "vin": "1fmcu9j90nua00000",
+    "name": "Ford · Kuga PHEV"
+  },
+  "heating": {
+    "setpointMax": 24
+  }
+}

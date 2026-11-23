@@ -1,0 +1,194 @@
+{
+  "_comment": "Example household for Kassandra. Paste it on the phone during setup, or copy to assets/config/home.json (git-ignored) for your own build. Every section is optional: what you leave out is discovered from Home Assistant.",
+  "floors": [
+    {
+      "id": "ground",
+      "name": "Ground floor"
+    },
+    {
+      "id": "first",
+      "name": "First floor"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "living_room",
+      "name": "Living room & kitchen",
+      "floor": "ground",
+      "icon": "sofa",
+      "temperature": "sensor.living_room_temperature",
+      "humidity": "sensor.living_room_humidity",
+      "climate": "climate.living_room",
+      "label": "Living room"
+    },
+    {
+      "id": "bathroom",
+      "name": "Bathroom",
+      "floor": "ground",
+      "icon": "bath",
+      "temperature": "sensor.bathroom_temperature",
+      "humidity": "sensor.bathroom_humidity",
+      "climate": "climate.bathroom"
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "floor": "first",
+      "icon": "bed",
+      "climate": "climate.bedroom"
+    },
+    {
+      "id": "kids_room",
+      "name": "Jack's room",
+      "floor": "first",
+      "icon": "person",
+      "climate": "climate.jacks_room",
+      "label": "Jack"
+    },
+    {
+      "id": "study",
+      "name": "Study",
+      "floor": "first",
+      "icon": "desk",
+      "temperature": "sensor.study_temperature"
+    }
+  ],
+  "house": {
+    "outdoor": [
+      "sensor.ebusd_broadcast_outsidetemp",
+      "sensor.garden_temperature"
+    ],
+    "outdoorAverage": "number.ebusd_700_outsidetempavg",
+    "weather": "weather.forecast_home",
+    "hotWater": "sensor.ebusd_700_hwcstoragetemp",
+    "boilerFlow": "sensor.ebusd_bai_flowtemp_temp",
+    "boilerReturn": "sensor.ebusd_bai_returntemp_temp",
+    "circuitFlow": "sensor.ebusd_700_hc1flowtemp",
+    "circuitDesired": "sensor.ebusd_700_hc1actualflowtempdesired"
+  },
+  "controls": {
+    "scenes": [
+      {
+        "entity": "scene.living_room_bright",
+        "label": "Living room · Bright"
+      },
+      {
+        "entity": "scene.living_room_relax",
+        "label": "Living room · Relax"
+      },
+      {
+        "entity": "scene.bedroom_night",
+        "label": "Bedroom · Night"
+      }
+    ],
+    "switches": [
+      {
+        "entity": "switch.sideboard_lamp",
+        "label": "Sideboard"
+      },
+      {
+        "entity": "switch.terrace_lights",
+        "label": "Terrace"
+      }
+    ],
+    "lights": [
+      {
+        "entity": "light.living_room",
+        "label": "Living room"
+      },
+      {
+        "entity": "light.bedroom",
+        "label": "Bedroom"
+      },
+      {
+        "entity": "light.jacks_room_led",
+        "label": "Jack · LED"
+      }
+    ]
+  },
+  "dom": {
+    "quick": [
+      "switch.sideboard_lamp",
+      "switch.terrace_lights"
+    ],
+    "scenes": [
+      {
+        "entity": "scene.living_room_bright",
+        "label": "Bright"
+      },
+      {
+        "entity": "scene.living_room_relax",
+        "label": "Relax"
+      }
+    ]
+  },
+  "cameras": {
+    "camera.gate_mainstream": {
+      "name": "Front gate",
+      "ptz": "bottom",
+      "invertPan": true
+    },
+    "camera.garden": {
+      "name": "Garden"
+    }
+  },
+  "water": {
+    "meter": "sensor.water_meter",
+    "today": "sensor.water_meter_today",
+    "month": "sensor.water_meter_month",
+    "flow": "sensor.water_meter_flow",
+    "running": "binary_sensor.water_meter_running",
+    "alarms": "sensor.water_meter_alarms",
+    "battery": "sensor.water_meter_battery",
+    "rssi": "sensor.water_meter_rssi",
+    "leak": "binary_sensor.laundry_leak"
+  },
+  "solar": {
+    "powerAc": "sensor.inverter_active_power",
+    "powerDc": "sensor.inverter_input_power",
+    "daily": "sensor.inverter_daily_yield",
+    "monthly": "sensor.inverter_monthly_yield",
+    "yearly": "sensor.inverter_yearly_yield",
+    "total": "sensor.inverter_total_yield",
+    "efficiency": "sensor.inverter_efficiency",
+    "temp": "sensor.inverter_internal_temperature",
+    "state": "sensor.inverter_device_status",
+    "pvLink": "sensor.inverter_pv_connection_status",
+    "pv1Current": "sensor.inverter_pv_1_current",
+    "pv2Voltage": "sensor.inverter_pv_2_voltage",
+    "pv2Current": "sensor.inverter_pv_2_current",
+    "battSoc": "sensor.battery_state_of_capacity",
+    "battPower": "sensor.battery_charge_discharge_power",
+    "battPackPower": "sensor.battery_pack_1_charge_discharge_power",
+    "battChargeDay": "sensor.battery_day_charge",
+    "battDischargeDay": "sensor.battery_day_discharge",
+    "gridPower": "sensor.power_meter_active_power",
+    "gridImport": "sensor.grid_import_power",
+    "gridDay": "sensor.grid_consumption_today",
+    "gridKwh": "sensor.grid_consumption_kwh",
+    "meterUse": "sensor.power_meter_consumption",
+    "meterExport": "sensor.power_meter_exported",
+    "meterStatus": "sensor.power_meter_meter_status",
+    "name": "Inverter",
+    "source": "Solar · Home Assistant"
+  },
+  "ford": {
+    "vin": "1fmcu9j90nua00000",
+    "name": "Ford · Kuga PHEV"
+  },
+  "heating": {
+    "setpointMax": 23
+  },
+  "tabs": [
+    "dom",
+    "controls",
+    "cameras",
+    "weather",
+    "heating",
+    "water",
+    "ford",
+    "solar",
+    "boiler"
+  ],
+  "language": "en"
+}
