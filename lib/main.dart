@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:kassandra_android_tv/shared/shared.dart';
 
 import 'app_root.dart';
+import 'setup/local_config.dart';
 import 'setup/setup_store.dart';
 import 'features/boiler/boiler_page.dart';
 import 'features/cameras/cameras_page.dart';
@@ -25,13 +26,18 @@ const kDemo = bool.fromEnvironment('KASSANDRA_DEMO');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final home = await loadHomeFile(onError: (e) => debugPrint('Kassandra: $kHomeConfigAsset ignored: $e'));
+  // Desktop: kassandra.ini / home.json next to the program.
+  final local = await LocalConfig.load();
+  for (final p in local?.problems ?? const <String>[]) {
+    debugPrint('Kassandra: $p');
+  }
   I18n.lang = I18n.pick(
-    configured: home?.language ?? const String.fromEnvironment('KASSANDRA_LANG'),
+    configured: local?.home?.language ?? home?.language ?? const String.fromEnvironment('KASSANDRA_LANG'),
     deviceLanguage: WidgetsBinding.instance.platformDispatcher.locale.languageCode,
   );
   // Every `http.Client()` in the app comes from AppHttp: the network, or the demo house.
   http.runWithClient(
-    () => runApp(KassandraRoot(store: PrefsSetupStore(), bundledHome: home, startInDemo: kDemo)),
+    () => runApp(KassandraRoot(store: PrefsSetupStore(), bundledHome: home, local: local, startInDemo: kDemo)),
     AppHttp.create,
   );
 }

@@ -88,6 +88,7 @@ jobs:
         shell: pwsh
         run: |
           $name = if ($env:GITHUB_REF_TYPE -eq 'tag') { "kassandra-tv-$env:GITHUB_REF_NAME-windows-x64.zip" } else { 'kassandra-tv-windows-x64.zip' }
+          Copy-Item windows/kassandra.example.ini build/windows/x64/runner/Release/
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath $name
           "ZIP=$name" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - uses: actions/upload-artifact@v6

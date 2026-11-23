@@ -5,6 +5,7 @@ import 'package:http/io_client.dart';
 import 'demo/demo_home.dart';
 import 'main.dart';
 import 'setup/setup_screen.dart';
+import 'setup/local_config.dart';
 import 'setup/setup_store.dart';
 import 'shared/shared.dart';
 import 'tv_shell/tv_canvas.dart';
@@ -30,6 +31,9 @@ class KassandraRoot extends StatefulWidget {
   /// `assets/config/home.json`, if the build has one.
   final HomeConfig? bundledHome;
 
+  /// `kassandra.ini` / `home.json` next to the program (desktop). They win over everything else.
+  final LocalConfig? local;
+
   /// Start in demo mode (`--dart-define=KASSANDRA_DEMO=true`).
   final bool startInDemo;
 
@@ -38,6 +42,7 @@ class KassandraRoot extends StatefulWidget {
     required this.store,
     this.envConfig = const HaConfig.environment(),
     this.bundledHome,
+    this.local,
     this.startInDemo = false,
   });
 
@@ -59,6 +64,7 @@ class _KassandraRootState extends State<KassandraRoot> {
 
   Future<void> _load() async {
     if (widget.startInDemo) return _go(_Phase.demo);
+    if (widget.local?.ha != null) return _go(_Phase.app);
     SavedSetup? saved;
     try {
       saved = await widget.store.load();
@@ -85,6 +91,8 @@ class _KassandraRootState extends State<KassandraRoot> {
   }
 
   HaConfig get _config {
+    final file = widget.local?.ha;
+    if (file != null) return file;
     final s = _saved;
     return s != null && s.config.error == null ? s.config : widget.envConfig;
   }
@@ -114,12 +122,13 @@ class _KassandraRootState extends State<KassandraRoot> {
           ),
         );
       case _Phase.app:
-        final language = _saved?.home?.language;
+        final home = widget.local?.home ?? _saved?.home ?? widget.bundledHome;
+        final language = (widget.local?.home ?? _saved?.home)?.language;
         if (language != null) I18n.lang = I18n.pick(configured: language);
         return KassandraTvApp(
           key: ValueKey(_generation),
           haConfig: _config,
-          home: _saved?.home ?? widget.bundledHome,
+          home: home,
           onSettings: () => _go(_Phase.setup),
         );
       case _Phase.demo:

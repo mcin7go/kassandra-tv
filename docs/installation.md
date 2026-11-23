@@ -57,8 +57,20 @@ PC connected to the TV.
      *Run anyway*.
    - When the setup screen starts, Windows Firewall asks whether Kassandra may accept connections. Allow it
      on **private networks**; this is the setup page.
-3. **Set it up.** Open the address shown on the screen (e.g. `http://192.168.1.50:8099/123456`) in a
-   browser, on this PC or on your phone, and enter the HA address and token.
+3. **Set it up,** in one of two ways:
+   - **With a settings file (simplest on a PC):** rename `kassandra.example.ini` (in the zip) to
+     `kassandra.ini`, enter your HA address and token, and start Kassandra again. It connects straight
+     away. A `home.json` next to `kassandra.exe` is used as the [household file](home-file.md).
+   - **With the setup page:** open the address shown on the screen (e.g. `http://192.168.1.50:8099/123456`)
+     in a browser, on this PC or on your phone, and enter the HA address and token.
+
+   ```ini
+   [homeassistant]
+   url = http://192.168.1.10:8123
+   token = eyJhbGciOi...
+   ```
+
+   `kassandra.ini` wins over settings made on the setup page. It holds your token, so keep it to yourself.
 
 **On a PC:**
 - **Keys:** arrows move, **Enter** is OK, **Esc** is Back. The mouse works too.

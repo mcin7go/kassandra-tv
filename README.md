@@ -94,8 +94,8 @@ A tab appears only when Home Assistant has data for it, so you will not see "For
 > The token is stored only in the app's storage on the TV. The setup page works only on your home network,
 > only while the setup screen is open, and its address contains a one-time code.
 
-**On a Windows PC?** Download `kassandra-tv-vX.Y.Z-windows-x64.zip`, unpack it and run `kassandra.exe`
-([details](docs/installation.md#windows)).
+**On a Windows PC?** Download `kassandra-tv-vX.Y.Z-windows-x64.zip`, unpack it, put your HA address and token in
+`kassandra.ini` and run `kassandra.exe` ([details](docs/installation.md#windows)).
 
 ## Household file (optional)
 

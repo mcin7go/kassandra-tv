@@ -54,8 +54,21 @@ na komputerze podłączonym do telewizora.
      *Więcej informacji* → *Uruchom mimo to*.
    - Gdy włączy się ekran konfiguracji, Zapora Windows zapyta, czy Kassandra może przyjmować połączenia.
      Zezwól w **sieciach prywatnych**; to strona konfiguracji.
-3. **Skonfiguruj.** Otwórz adres z ekranu (np. `http://192.168.1.50:8099/123456`) w przeglądarce, na tym
-   komputerze albo na telefonie, i wpisz adres HA i token.
+3. **Skonfiguruj,** na jeden z dwóch sposobów:
+   - **Plikiem ustawień (najprościej na komputerze):** zmień nazwę `kassandra.example.ini` (jest w zipie) na
+     `kassandra.ini`, wpisz adres HA i token i uruchom Kassandrę ponownie. Połączy się od razu. Plik
+     `home.json` obok `kassandra.exe` zostanie użyty jako [plik domu](plik-domu.md).
+   - **Stroną konfiguracji:** otwórz adres z ekranu (np. `http://192.168.1.50:8099/123456`) w przeglądarce,
+     na tym komputerze albo na telefonie, i wpisz adres HA i token.
+
+   ```ini
+   [homeassistant]
+   url = http://192.168.1.10:8123
+   token = eyJhbGciOi...
+   ```
+
+   `kassandra.ini` ma pierwszeństwo przed ustawieniami ze strony konfiguracji. Zawiera Twój token, więc
+   nikomu go nie wysyłaj.
 
 **Na komputerze:**
 - **Klawisze:** strzałki to poruszanie, **Enter** to OK, **Esc** to Wstecz. Działa też mysz.

@@ -71,8 +71,8 @@ połączenie z telefonu.
 > ([szczegóły](docs/pl/konfiguracja.md#token)). Token jest zapisany tylko w pamięci aplikacji na telewizorze. Strona konfiguracji działa wyłącznie w sieci domowej i tylko wtedy,
 > gdy ekran konfiguracji jest otwarty; adres zawiera jednorazowy kod.
 
-**Komputer z Windows?** Pobierz `kassandra-tv-vX.Y.Z-windows-x64.zip`, rozpakuj i uruchom `kassandra.exe`
-([szczegóły](docs/pl/instalacja.md#windows)).
+**Komputer z Windows?** Pobierz `kassandra-tv-vX.Y.Z-windows-x64.zip`, rozpakuj, wpisz adres HA i token w `kassandra.ini`
+i uruchom `kassandra.exe` ([szczegóły](docs/pl/instalacja.md#windows)).
 
 ## Plik domu (opcjonalnie)
 
