@@ -31,6 +31,24 @@ Future<(int, String)> _send(Uri uri, {String? form}) async {
 }
 
 void main() {
+  test('setup address: the real network card, not Hyper-V / WSL / VPN / Tailscale', () {
+    expect(
+      pickLanAddress([
+        ('vEthernet (NAT-Network)', '192.168.100.1'),
+        ('Mostek sieciowy', '169.254.38.190'),
+        ('vEthernet (WSL)', '172.31.128.1'),
+        ('Ethernet', '192.168.1.205'),
+        ('Tailscale', '100.116.127.93'),
+        ('vpn-do-biura', '10.0.0.2'),
+        ('Loopback Pseudo-Interface 1', '127.0.0.1'),
+      ]),
+      '192.168.1.205',
+    );
+    expect(pickLanAddress([('wlan0', '10.1.2.3'), ('tun0', '192.168.50.2')]), '10.1.2.3');
+    expect(pickLanAddress([('Tailscale', '100.100.1.1')]), '100.100.1.1');
+    expect(pickLanAddress([('lo', '127.0.0.1'), ('eth0', '169.254.1.1')]), isNull);
+  });
+
   group('phone page served by the TV', () {
     // flutter_test answers every HttpClient request with 400; these talk to a real local server.
     setUp(() {

@@ -134,16 +134,47 @@ ${error == null ? '' : '<div class="err">${e(error)}</div>'}
   }
 }
 
-/// The TV's address in the home network (first private IPv4), or null.
+/// The TV's (or PC's) address in the home network, or null.
 Future<String?> lanAddress() async {
   try {
     final all = await NetworkInterface.list(type: InternetAddressType.IPv4);
-    final addrs = [for (final i in all) ...i.addresses.map((a) => a.address)];
-    int rank(String a) => a.startsWith('192.168.') ? 0 : (a.startsWith('10.') ? 1 : (a.startsWith('172.') ? 2 : 3));
-    addrs.removeWhere((a) => a.startsWith('127.') || a.startsWith('169.254.'));
-    addrs.sort((a, b) => rank(a).compareTo(rank(b)));
-    return addrs.firstOrNull;
+    return pickLanAddress([
+      for (final i in all)
+        for (final a in i.addresses) (i.name, a.address),
+    ]);
   } catch (_) {
     return null;
   }
+}
+
+/// Virtual and tunnel adapters: Hyper-V / WSL / Docker switches, VMs, VPNs, Tailscale.
+final _virtual = RegExp(
+  r'vEthernet|WSL|Hyper-V|Default Switch|VirtualBox|VMware|vmnet|docker|^br-|veth|virbr|Tailscale|ZeroTier|'
+  r'VPN|WireGuard|^wg|^tun|^tap|^utun|Loopback|Bluetooth',
+  caseSensitive: false,
+);
+
+/// Picks the address a phone on the same Wi-Fi can reach: physical adapters before virtual ones,
+/// then 192.168/16, 10/8, 172.16/12. Link-local, loopback and CGNAT (100.64/10, Tailscale) come last.
+String? pickLanAddress(List<(String, String)> candidates) {
+  int rank((String, String) c) {
+    final (name, a) = c;
+    final o = a.split('.').map(int.tryParse).toList();
+    if (o.length != 4 || o.contains(null)) return 1000;
+    if (o[0] == 127 || (o[0] == 169 && o[1] == 254)) return 1000;
+    var r = switch (o) {
+      [192, 168, ...] => 0,
+      [10, ...] => 1,
+      [172, final b, ...] when b! >= 16 && b <= 31 => 2,
+      [100, final b, ...] when b! >= 64 && b <= 127 => 5,
+      _ => 4,
+    };
+    if (_virtual.hasMatch(name)) r += 10;
+    return r;
+  }
+
+  final usable = candidates.where((c) => rank(c) < 1000).toList();
+  if (usable.isEmpty) return null;
+  usable.sort((a, b) => rank(a).compareTo(rank(b)));
+  return usable.first.$2;
 }
