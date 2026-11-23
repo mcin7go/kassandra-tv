@@ -36,7 +36,7 @@ shows in HA what the TV did.
 ### The HA address and connection security
 
 - **`http://` is allowed only inside your home network.** That means 10.x.x.x, 172.16–31.x.x,
-  192.168.x.x, and names ending in `.local`, `.lan` or `.home.arpa`.
+  192.168.x.x, names ending in `.local`, `.lan` or `.home.arpa`, and Tailscale (100.64–100.127, `*.ts.net`; its traffic is encrypted by WireGuard).
 - **Any other address must use `https://`,** for example Nabu Casa or your own domain. This keeps the token
   from crossing the internet in plain text.
 - **The address may include a path** (`https://example.org/ha`). It may not include a login (`user@`),

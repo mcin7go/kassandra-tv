@@ -10,7 +10,7 @@ na GitHubie (prywatne zgłoszenie). Odpowiemy tak szybko, jak się da.
 - **Gdzie jest token:** tylko na telewizorze, w prywatnej pamięci aplikacji. Znika razem z aplikacją.
 - **Dokąd idzie ruch:** tylko do adresu HA podanego przez użytkownika. Nie ma serwera w chmurze, analityki
   ani telemetrii.
-- **`http://` tylko w sieci domowej:** adresy prywatne, `.local`, `.lan`, `.home.arpa`. Każdy inny adres
+- **`http://` tylko w sieci domowej:** adresy prywatne, `.local`, `.lan`, `.home.arpa` oraz Tailscale (100.64–100.127, `*.ts.net`). Każdy inny adres
   wymaga `https://`.
 - **Strona konfiguracji:**
   - istnieje tylko wtedy, gdy ekran konfiguracji jest otwarty;

@@ -3,6 +3,12 @@
 library;
 
 const kEnglish = <String, String>{
+  '{file}: niepoprawny adres „{url}”.': '{file}: invalid address "{url}".',
+  '{file}: {url} jest poza siecią domową — użyj https:// albo adresu z sieci domowej.':
+      '{file}: {url} is outside the home network — use https:// or a home-network address.',
+  '{file}: brak tokenu.': '{file}: the token is missing.',
+  '{file}: niepoprawny plik domu ({e}).': '{file}: invalid household file ({e}).',
+  '{file}: nie ma pliku {home}.': '{file}: {home} does not exist.',
   'Pokoje: dane przykładowe': 'Rooms: sample data',
   'Dane: Home Assistant': 'Data: Home Assistant',
   'Kocioł: zasilanie {flow} °C · powrót {ret} °C · obieg {circuit} / {desired} °C':

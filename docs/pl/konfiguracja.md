@@ -32,7 +32,7 @@ ruszania własnego konta.
 ### Adres HA i bezpieczeństwo połączenia
 
 - **`http://`** jest dozwolony tylko w sieci domowej. Dotyczy to adresów 10.x.x.x, 172.16–31.x.x,
-  192.168.x.x oraz nazw kończących się na `.local`, `.lan` i `.home.arpa`.
+  192.168.x.x nazw kończących się na `.local`, `.lan` i `.home.arpa` oraz Tailscale (100.64–100.127, `*.ts.net`; ruch jest szyfrowany przez WireGuard).
 - **Każdy inny adres** (Nabu Casa, własna domena) musi zaczynać się od **`https://`**. Dzięki temu token
   nie idzie przez internet otwartym tekstem.
 - **Adres może mieć ścieżkę** (`https://example.org/ha`), ale nie może mieć loginu w adresie (`user@`),

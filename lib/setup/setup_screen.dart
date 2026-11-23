@@ -20,6 +20,9 @@ class SetupScreen extends StatefulWidget {
   /// Current setup when reconfiguring (prefills the phone page).
   final SavedSetup? current;
 
+  /// Shown as an error until the phone sends a setup, e.g. what is wrong with `kassandra.ini`.
+  final String? notice;
+
   /// Overridable for tests.
   final Future<String?> Function()? address;
   final Future<String?> Function(HaConfig config)? check;
@@ -32,6 +35,7 @@ class SetupScreen extends StatefulWidget {
     this.onDemo,
     this.onCancel,
     this.current,
+    this.notice,
     this.address,
     this.check,
     this.serverFactory,
@@ -51,6 +55,7 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   void initState() {
     super.initState();
+    _error = widget.notice;
     _start();
   }
 

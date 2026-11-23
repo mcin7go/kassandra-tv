@@ -18,6 +18,8 @@ void main() {
       'http://172.20.1.1',
       'http://192.168.0.2:8123',
       'http://homeassistant.local:8123',
+      'http://100.97.171.108:8123', // Tailscale
+      'http://ha.tail1234.ts.net:8123',
     ]) {
       expect(HaConfig(ok, 't').error, isNull, reason: ok);
     }
@@ -27,6 +29,7 @@ void main() {
       'http://192.169.1.1',
       'http://ha.example.com',
       'http://300.1.1.1',
+      'http://100.128.0.1',
     ]) {
       expect(HaConfig(bad, 't').error, isNotNull, reason: bad);
     }

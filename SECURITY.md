@@ -11,7 +11,7 @@ GitHub repository, which sends a private report. We will answer as soon as we ca
 - **Traffic** goes only to the HA address you entered. There is no cloud service, no analytics and no
   telemetry.
 - **Plain `http://`** is allowed only inside the home network: private addresses, `.local`, `.lan` and
-  `.home.arpa`. Any other address requires `https://`.
+  `.home.arpa`, and Tailscale (100.64–100.127, `*.ts.net`). Any other address requires `https://`.
 - **The setup page:**
   - exists only while the setup screen is open;
   - answers only at an address with a random 6-digit code;

@@ -51,6 +51,32 @@ void main() {
     expect(d.problems.single, contains('home.json'));
   });
 
+  test('Tailscale addresses are fine over plain http', () async {
+    write('kassandra.ini', 'url = http://100.97.171.108:8123\ntoken = t\n');
+    expect((await LocalConfig.load(dir: dir))!.ha!.url, 'http://100.97.171.108:8123');
+  });
+
+  testWidgets('root: a broken ini opens the setup screen with the reason', (tester) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      KassandraRoot(
+        store: MemorySetupStore(const SavedSetup('http://192.168.1.99:8123', 'old')),
+        envConfig: const HaConfig('', ''),
+        local: const LocalConfig(problems: ['kassandra.ini: the token is missing.']),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump();
+    expect(find.byType(SetupScreen), findsOneWidget);
+    expect(find.byType(KassandraTvApp), findsNothing); // not the other, saved HA
+    expect(find.text('kassandra.ini: the token is missing.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+  });
+
   testWidgets('root: the ini wins over a saved setup and skips the setup screen', (tester) async {
     tester.view.physicalSize = const Size(1920, 1080);
     tester.view.devicePixelRatio = 1;

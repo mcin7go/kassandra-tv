@@ -54,6 +54,7 @@ class _KassandraRootState extends State<KassandraRoot> {
   _Phase _phase = _Phase.loading;
   _Phase _before = _Phase.app;
   SavedSetup? _saved;
+  String? _notice;
   int _generation = 0;
 
   @override
@@ -64,7 +65,13 @@ class _KassandraRootState extends State<KassandraRoot> {
 
   Future<void> _load() async {
     if (widget.startInDemo) return _go(_Phase.demo);
-    if (widget.local?.ha != null) return _go(_Phase.app);
+    final local = widget.local;
+    if (local?.ha != null) return _go(_Phase.app);
+    if (local != null && local.problems.isNotEmpty) {
+      // A kassandra.ini that does not work: say why instead of quietly using other settings.
+      _notice = local.problems.join(' · ');
+      return _go(_Phase.setup);
+    }
     SavedSetup? saved;
     try {
       saved = await widget.store.load();
@@ -113,8 +120,10 @@ class _KassandraRootState extends State<KassandraRoot> {
             key: ValueKey(_generation),
             store: widget.store,
             current: _saved,
+            notice: _notice,
             onConfigured: (s) {
               _saved = s;
+              _notice = null;
               _go(_Phase.app);
             },
             onDemo: () => _go(_Phase.demo),

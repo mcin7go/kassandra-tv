@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../shared/config/url_policy.dart';
 import '../shared/shared.dart';
 
 /// Settings from a `kassandra.ini` file next to the program (Windows / desktop), so a PC can be
@@ -39,10 +40,20 @@ class LocalConfig {
     final token = values['token'] ?? '';
     if (url.isNotEmpty || token.isNotEmpty) {
       final c = HaConfig(url, token);
+      final uri = Uri.tryParse(url);
       if (c.error == null) {
         ha = c;
+      } else if (url.isEmpty || uri == null || !uri.hasAuthority) {
+        problems.add(tr('{file}: niepoprawny adres „{url}”.', {'file': fileName, 'url': url}));
+      } else if (validateBaseUrl(url, 'url') != null) {
+        problems.add(
+          tr('{file}: {url} jest poza siecią domową — użyj https:// albo adresu z sieci domowej.', {
+            'file': fileName,
+            'url': url,
+          }),
+        );
       } else {
-        problems.add('$fileName: ${c.error}');
+        problems.add(tr('{file}: brak tokenu.', {'file': fileName}));
       }
     }
 
@@ -57,10 +68,10 @@ class LocalConfig {
         if (j is! Map) throw const FormatException('expected a JSON object');
         home = HomeConfig.fromJson(Map<String, dynamic>.from(j));
       } catch (e) {
-        problems.add('${homeFile.path}: $e');
+        problems.add(tr('{file}: niepoprawny plik domu ({e}).', {'file': homeFile.path, 'e': e}));
       }
     } else if (values.containsKey('home')) {
-      problems.add('$fileName: ${homeFile.path} not found');
+      problems.add(tr('{file}: nie ma pliku {home}.', {'file': fileName, 'home': homeFile.path}));
     }
 
     if (ha == null && home == null && problems.isEmpty) return null;
