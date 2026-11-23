@@ -12,7 +12,7 @@ Nie potrzebujesz Home Assistant, żeby zobaczyć aplikację: na ekranie konfigur
 
 ## Który plik APK
 
-Każde wydanie w [Releases](../../../../releases) ma dwa pliki:
+Każde wydanie w [Releases](../../../../releases) ma dwa pliki dla Androida (oraz zip dla Windows, zobacz [Windows](#windows)):
 
 | Plik | Dla jakich urządzeń |
 |---|---|
@@ -42,6 +42,27 @@ Zainstaluj ze Sklepu Play aplikację **Downloader** albo **Send Files to TV**, p
 Telewizor poprosi o zgodę na instalowanie aplikacji z tego źródła.
 
 Kassandra pojawi się na liście aplikacji z własnym banerem.
+
+## Windows
+
+Kassandra działa też na komputerze z Windows (64-bitowy Windows 10 albo 11), np. na ekranie na ścianie albo
+na komputerze podłączonym do telewizora.
+
+1. **Pobierz** `kassandra-tv-vX.Y.Z-windows-x64.zip` z [Releases](../../../../releases).
+2. **Rozpakuj** do wybranego folderu, np. `C:\Program Files\Kassandra`, i uruchom `kassandra.exe`.
+   - Plik nie jest podpisany certyfikatem, więc SmartScreen może ostrzec o nieznanej aplikacji. Wybierz
+     *Więcej informacji* → *Uruchom mimo to*.
+   - Gdy włączy się ekran konfiguracji, Zapora Windows zapyta, czy Kassandra może przyjmować połączenia.
+     Zezwól w **sieciach prywatnych**; to strona konfiguracji.
+3. **Skonfiguruj.** Otwórz adres z ekranu (np. `http://192.168.1.50:8099/123456`) w przeglądarce, na tym
+   komputerze albo na telefonie, i wpisz adres HA i token.
+
+**Na komputerze:**
+- **Klawisze:** strzałki to poruszanie, **Enter** to OK, **Esc** to Wstecz. Działa też mysz.
+- **Kamery:** zdjęcia co 2 sekundy zamiast obrazu na żywo (odtwarzacz wideo nie ma wersji na Windows).
+  Dźwięk i obracanie kamery działają.
+
+Aktualizacja: podmień zawartość folderu na nowy zip; ustawienia zostają. Odinstalowanie: usuń folder.
 
 ## Aktualizacja
 

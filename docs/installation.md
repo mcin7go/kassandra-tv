@@ -13,7 +13,7 @@ You can try the app without Home Assistant: the setup screen has a **Demo mode**
 
 ## Which APK
 
-Every release on the [Releases](../../../releases) page has two files:
+Every release on the [Releases](../../../releases) page has two Android files (and a Windows zip, see [Windows](#windows)):
 
 | File | For |
 |---|---|
@@ -45,6 +45,28 @@ If you are not sure which one you need, take `armv7`: it also runs on 64-bit dev
 3. The TV asks for permission to install apps from that source.
 
 Kassandra then appears in the app list with its own banner.
+
+## Windows
+
+Kassandra also runs on a Windows PC (64-bit Windows 10 or 11), for example on a wall-mounted screen or a
+PC connected to the TV.
+
+1. **Download** `kassandra-tv-vX.Y.Z-windows-x64.zip` from [Releases](../../../releases).
+2. **Unpack it** to a folder of your choice, e.g. `C:\Program Files\Kassandra`, and start `kassandra.exe`.
+   - The exe is not code-signed, so SmartScreen may warn about an unknown app. Choose *More info* →
+     *Run anyway*.
+   - When the setup screen starts, Windows Firewall asks whether Kassandra may accept connections. Allow it
+     on **private networks**; this is the setup page.
+3. **Set it up.** Open the address shown on the screen (e.g. `http://192.168.1.50:8099/123456`) in a
+   browser, on this PC or on your phone, and enter the HA address and token.
+
+**On a PC:**
+- **Keys:** arrows move, **Enter** is OK, **Esc** is Back. The mouse works too.
+- **Cameras:** snapshots every 2 seconds instead of live video (the video player has no Windows version).
+  Sound and pan & tilt work.
+
+To update, replace the folder's contents with the new zip; settings are kept. To uninstall, delete the
+folder.
 
 ## Updating
 

@@ -71,6 +71,9 @@ połączenie z telefonu.
 > ([szczegóły](docs/pl/konfiguracja.md#token)). Token jest zapisany tylko w pamięci aplikacji na telewizorze. Strona konfiguracji działa wyłącznie w sieci domowej i tylko wtedy,
 > gdy ekran konfiguracji jest otwarty; adres zawiera jednorazowy kod.
 
+**Komputer z Windows?** Pobierz `kassandra-tv-vX.Y.Z-windows-x64.zip`, rozpakuj i uruchom `kassandra.exe`
+([szczegóły](docs/pl/instalacja.md#windows)).
+
 ## Plik domu (opcjonalnie)
 
 Wykrywanie wystarcza w większości domów. Plik `home.json` pozwala zmienić nazwy, kolejność, dodać
@@ -147,7 +150,8 @@ Szczegóły: [budowanie i wydania](docs/pl/budowanie.md), [architektura](docs/pl
 
 ## Ograniczenia
 
-- Tylko Android TV / Google TV (Tizen i webOS nie są wspierane).
+- Android TV / Google TV oraz wersja na Windows ([szczegóły](docs/pl/instalacja.md#windows)). Tizen i webOS nie są
+  wspierane. Na Windows kamery pokazują zdjęcia zamiast obrazu na żywo.
 - Moduł Vaillant zna nazwy encji ebusd dla kotłów Vaillant (BAI + regulator 700).
 - Fotowoltaiki nie da się wykryć automatycznie (każdy inwerter nazywa encje inaczej) — wpisz ją w pliku domu.
 

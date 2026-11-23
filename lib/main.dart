@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:kassandra_android_tv/shared/shared.dart';
@@ -222,7 +223,8 @@ class _KassandraTvAppState extends State<KassandraTvApp> {
     ),
     HomeModule.cameras: TvTab(
       label: moduleLabel(HomeModule.cameras),
-      builder: (_) => CamerasPage(ha: ha),
+      // video_player has no Windows implementation: snapshots only there.
+      builder: (_) => CamerasPage(ha: ha, live: defaultTargetPlatform != TargetPlatform.windows),
       hints: [('◀ ▶ ▲ ▼', tr('wybór obrazu')), ('OK', tr('pełny ekran · obracanie')), (tr('Wstecz'), tr('powrót'))],
       note: (context) => Text(tr('Kamery · Home Assistant'), style: context.text.labelSmall),
     ),
