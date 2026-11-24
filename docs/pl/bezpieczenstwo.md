@@ -22,7 +22,7 @@ na GitHubie (prywatne zgłoszenie). Odpowiemy tak szybko, jak się da.
 - **Co telewizor może zmieniać w HA:**
   - sceny, przełączniki i światła;
   - temperaturę termostatu, ograniczoną przez `heating.setpointMax`;
-  - zamek i ładowanie samochodu (FordPass);
+  - zamek, ładowanie i zdalny start klimatyzacji samochodu (FordPass);
   - obracanie kamer ONVIF.
 
   Odczyt przez WebSocket jest ograniczony do krótkiej listy komend.

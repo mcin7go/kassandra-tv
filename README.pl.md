@@ -38,7 +38,7 @@ wyraźny fokus, żadnego przewijania myszką), a aplikacja **sama znajduje** w H
 | **Ogrzewanie** | wykres 24 h / 7 / 30 dni, **zmiana temperatury pilotem** (z limitem — np. 23 °C dla dzieci) | `climate.*` |
 | **Woda** | zużycie dziś / miesiąc, przepływ, wykres godzinowy i dzienny, zalanie | licznik `device_class: water` |
 | **PV** | inwerter, stringi, bateria, licznik sieci | encje z pliku domu |
-| **Ford** | bateria, zasięg, zamek, ładowanie, przyciski do auta | integracja FordPass |
+| **Ford** | bateria, zasięg, zamek, ładowanie, zdalna klimatyzacja i grzanie, przyciski do auta | integracja FordPass |
 | **Vaillant** | kocioł, CWU, obieg, pompy, liczniki godzin | ebusd (MQTT) |
 
 Zakładka pojawia się tylko wtedy, gdy w Home Assistant są do niej dane — kto nie ma auta, nie zobaczy „Ford”.

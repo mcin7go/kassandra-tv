@@ -53,7 +53,7 @@ The full list is in the [index](docs/README.md).
 | **Heating** | 24 h / 7 / 30 day charts, **change the temperature with the remote** (with a cap, e.g. 23 °C for the kids) | `climate.*` |
 | **Water** | usage today / this month, flow, hourly and daily charts, leaks | a `device_class: water` meter |
 | **Solar** | inverter, strings, battery, grid meter | entities from the household file |
-| **Ford** | battery, range, lock, charging, commands to the car | the FordPass integration |
+| **Ford** | battery, range, lock, charging, remote climate start, commands to the car | the FordPass integration |
 | **Boiler** | boiler, hot water, heating circuit, pumps, hour counters | ebusd (MQTT), Vaillant |
 
 A tab appears only when Home Assistant has data for it, so you will not see "Ford" if you have no car.

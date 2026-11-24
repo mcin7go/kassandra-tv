@@ -123,6 +123,9 @@ When the inverter stops answering at night, Kassandra shows the last good values
 
 - **Status:** battery, range, mileage, lock, doors, windows, plug and charging, location (home / away).
 - **Buttons:** **Lock**, **Unlock**, **Pause / Resume charging**, **Refresh data**.
+- **Climate** (FordPass remote start): **Remote start** / **Stop**, **Extend** while it runs, time left,
+  cabin temperature (− / +), heated windshield and rear window, and front seat heating (OK steps through the
+  levels). Each control shows only if FordPass has it for your car.
 
 A command goes from HA through Ford's cloud to the car, so the answer can take up to a minute. The screen
 shows "Sending…" in the meantime.

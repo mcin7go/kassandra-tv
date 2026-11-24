@@ -102,4 +102,49 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
   });
+
+  testWidgets('quick switches follow HA live, without waiting for a dashboard refresh', (tester) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    Home.config = const HomeConfig(quick: [ControlItem('switch.kredens', 'Kredens')]);
+    addTearDown(() => Home.config = HomeConfig.empty);
+    final ha = HaReader(const HaConfig('http://192.168.1.10:8123', 't'));
+    addTearDown(ha.dispose);
+    void set(String state) {
+      ha.entities = {
+        'switch.kredens': HaEntity({'entity_id': 'switch.kredens', 'state': state, 'attributes': {}}),
+      };
+      ha.notifyListeners();
+    }
+
+    set('off');
+    ha.fresh = true;
+    final controller = DashboardController(_TenRooms(), interval: const Duration(hours: 1))..start();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: kassandraTvTheme(),
+        builder: (context, child) => TvCanvas(child: child!),
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.fromLTRB(80, 136, 80, 92),
+            child: DomPage(controller: controller, ha: ha),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    bool on() => tester.widget<TvSwitch>(find.byType(TvSwitch)).on;
+    expect(on(), isFalse);
+    set('on'); // a state_changed event from HA
+    await tester.pumpAndSettle();
+    expect(on(), isTrue);
+    expect(find.text('Włączone'), findsOneWidget);
+    set('off');
+    await tester.pumpAndSettle();
+    expect(on(), isFalse);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+  });
 }

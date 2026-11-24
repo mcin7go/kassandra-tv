@@ -170,6 +170,89 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('no remote-start entities: no climate card', (tester) async {
+      await pump(tester);
+      expect(find.text('KLIMATYZACJA I GRZANIE'), findsNothing);
+    });
+
+    testWidgets('climate card: remote start, temperature, windows and seats', (tester) async {
+      final (r, ha) = await pump(tester);
+      HaEntity ent(String id, String state, [Map<String, dynamic> attrs = const {}]) =>
+          HaEntity({'entity_id': id, 'state': state, 'attributes': attrs});
+      final seat = 'select.fordpass_${_vin}_rccseatfrontleft';
+      final temp = 'select.fordpass_${_vin}_rcctemperature';
+      final start = 'switch.fordpass_${_vin}_ignition';
+      ha.entities = {
+        ...ha.entities,
+        for (final x in [
+          ent(start, 'off'),
+          ent('sensor.fordpass_${_vin}_remotestartstatus', 'Inactive'),
+          ent(temp, '21_0', {
+            'options': ['lo', '20_5', '21_0', '21_5', 'hi'],
+          }),
+          ent('switch.fordpass_${_vin}_rccdefrostfront', 'on'),
+          ent(seat, 'heated3', {
+            'options': ['off', 'heated1', 'heated2', 'heated3'],
+          }),
+        ])
+          x.id: x,
+      };
+      ha.notifyListeners();
+      await tester.pump();
+      expect(find.text('KLIMATYZACJA I GRZANIE'), findsOneWidget);
+      expect(find.text('21,0 °C'), findsOneWidget);
+      expect(find.text('grzanie 3'), findsOneWidget);
+      expect(find.text('Ogrzewanie tylnej szyby'), findsNothing); // this car has no such entity
+
+      Map body() => jsonDecode(r.requests.last.body) as Map;
+
+      await tester.tap(find.text('Uruchom zdalnie'));
+      await tester.pumpAndSettle();
+      expect((r.last().path, r.last().entity), ('/api/services/switch/turn_on', start));
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+      expect((r.last().path, r.last().entity), ('/api/services/select/select_option', temp));
+      expect(body()['option'], '21_5');
+      await tester.tap(find.byIcon(Icons.remove));
+      await tester.pumpAndSettle();
+      expect(body()['option'], '20_5');
+
+      await tester.tap(find.text('Podgrzewana szyba przednia'));
+      await tester.pumpAndSettle();
+      expect(r.last().path, '/api/services/switch/turn_off');
+
+      await tester.tap(find.text('Przód lewy'));
+      await tester.pumpAndSettle();
+      expect((r.last().entity, body()['option']), (seat, 'off')); // heated3 wraps round to off
+
+      // Running: Stop turns it off, and the time left is shown.
+      ha.entities = {
+        ...ha.entities,
+        start: ent(start, 'on'),
+        'sensor.fordpass_${_vin}_remotestartcountdown': ent(
+          'sensor.fordpass_${_vin}_remotestartcountdown',
+          '12.0',
+        ),
+      };
+      ha.notifyListeners();
+      await tester.pump();
+      expect(find.text('działa · zostało 12 min'), findsOneWidget);
+      await tester.tap(find.text('Zatrzymaj'));
+      await tester.pumpAndSettle();
+      expect((r.last().path, r.last().entity), ('/api/services/switch/turn_off', start));
+      expect(find.textContaining('Błąd'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    test('FordPass option labels', () {
+      expect(fordTemperatureLabel('24_0'), '24,0 °C');
+      expect(fordTemperatureLabel('lo'), 'LO');
+      expect(fordSeatLabel('off'), 'wył.');
+      expect(fordSeatLabel('heated2'), 'grzanie 2');
+      expect(fordSeatLabel('cooled1'), 'chłodzenie 1');
+    });
+
     testWidgets('unlocked car offers Zablokuj and paused charging offers Wznów', (tester) async {
       final (r, _) = await pump(tester, lock: 'unlocked', charge: 'off');
       await tester.tap(find.text('Zablokuj'));

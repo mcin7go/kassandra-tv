@@ -16,8 +16,11 @@ class DomPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // One builder for both: a widget built once outside the HA builder would be handed back
+    // unchanged on every HA event, and Flutter skips rebuilding an identical widget, so the
+    // quick switches would stay frozen until the next dashboard refresh.
     return ListenableBuilder(
-      listenable: controller,
+      listenable: Listenable.merge([controller, ?ha]),
       builder: (context, _) {
         final snap = controller.snapshot;
         final err = controller.error;
@@ -28,7 +31,7 @@ class DomPage extends StatelessWidget {
                 : const CircularProgressIndicator(),
           );
         }
-        final body = _DomBody(
+        return _DomBody(
           controller: controller,
           snap: snap,
           ha: ha,
@@ -37,8 +40,6 @@ class DomPage extends StatelessWidget {
           quick: Home.config.quickList,
           salonScenes: Home.config.domSceneList,
         );
-        if (ha == null) return body;
-        return ListenableBuilder(listenable: ha!, builder: (_, _) => body);
       },
     );
   }

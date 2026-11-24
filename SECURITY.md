@@ -22,7 +22,7 @@ GitHub repository, which sends a private report. We will answer as soon as we ca
 - **What the TV can change in HA:**
   - scenes, switches and lights;
   - thermostat targets, capped by `heating.setpointMax`;
-  - the car's lock and charging (FordPass);
+  - the car's lock, charging and remote climate start (FordPass);
   - turning ONVIF cameras.
 
   The WebSocket is limited to a short list of commands.

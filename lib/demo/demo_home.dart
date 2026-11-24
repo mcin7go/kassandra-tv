@@ -217,6 +217,24 @@ class DemoHome {
       _s('device_tracker.fordpass_${vin}_tracker', 'home'),
       _s('button.fordpass_${vin}_request_refresh', 'unknown'),
       _s('button.fordpass_${vin}_update_data', 'unknown'),
+      // Remote start: cabin heating / air conditioning.
+      _s('switch.fordpass_${vin}_ignition', 'off'),
+      _s('sensor.fordpass_${vin}_remotestartstatus', 'Inactive'),
+      _s('sensor.fordpass_${vin}_remotestartcountdown', 0, {'unit_of_measurement': 'min'}),
+      _s('button.fordpass_${vin}_extendremotestart', 'unknown'),
+      _s('select.fordpass_${vin}_rcctemperature', '21_0', {
+        'options': [
+          'lo',
+          for (var t = 32; t <= 60; t++) '${t ~/ 2}_${t.isOdd ? 5 : 0}',
+          'hi',
+        ],
+      }),
+      _s('switch.fordpass_${vin}_rccdefrostfront', 'on'),
+      _s('switch.fordpass_${vin}_rccdefrostrear', 'off'),
+      for (final seat in ['frontleft', 'frontright'])
+        _s('select.fordpass_${vin}_rccseat$seat', seat == 'frontleft' ? 'heated2' : 'off', {
+          'options': ['off', 'heated1', 'heated2', 'heated3'],
+        }),
     ];
     return [for (final j in list) HaEntity(j)];
   }
@@ -430,6 +448,9 @@ class DemoHaReader extends HaReader {
         if (target != null) {
           _set(id, 'heat', {'temperature': target, 'hvac_action': cur + 0.15 < target ? 'heating' : 'idle'}, now);
         }
+      case ('select', 'select_option'):
+        final option = data['option'];
+        if (option is String) _set(id, option, null, now);
       case ('lock', 'lock'):
         _set(id, 'locked', null, now);
       case ('lock', 'unlock'):

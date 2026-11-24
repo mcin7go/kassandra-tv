@@ -95,6 +95,9 @@ Gdy inwerter w nocy przestaje odpowiadać, Kassandra pokazuje ostatnie poprawne 
 
 - Bateria, zasięg, przebieg, zamek, drzwi, szyby, wtyczka i ładowanie, lokalizacja (w domu albo poza nim).
 - Przyciski: **Zablokuj**, **Odblokuj**, **Pauza / Wznów ładowanie**, **Odśwież dane**.
+- **Klimatyzacja i grzanie** (zdalny start FordPass): **Uruchom zdalnie** / **Zatrzymaj**, **Przedłuż** w trakcie,
+  pozostały czas, temperatura w kabinie (− / +), podgrzewana szyba przednia i tylna oraz grzanie przednich foteli
+  (OK zmienia poziom). Każdy element pokazuje się tylko, jeśli FordPass ma go dla Twojego auta.
 
 Polecenie idzie przez HA i chmurę Forda do samochodu, więc odpowiedź może zająć do minuty. Ekran pokazuje
 w tym czasie „Wysyłanie…”.

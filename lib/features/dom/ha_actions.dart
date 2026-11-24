@@ -30,6 +30,16 @@ class HaActions {
     return _post(domain, 'toggle', entityId, timeout);
   }
 
+  Future<void> turnOn(String entityId, {Duration timeout = defaultTimeout}) =>
+      _post(entityId.split('.').first, 'turn_on', entityId, timeout);
+
+  Future<void> turnOff(String entityId, {Duration timeout = defaultTimeout}) =>
+      _post(entityId.split('.').first, 'turn_off', entityId, timeout);
+
+  /// `select.select_option` (FordPass: cabin temperature, seat heating).
+  Future<void> selectOption(String entityId, String option, {Duration timeout = defaultTimeout}) =>
+      _post('select', 'select_option', entityId, timeout, {'option': option});
+
   Future<void> lock(String entityId, {Duration timeout = vehicleTimeout}) => _post('lock', 'lock', entityId, timeout);
 
   Future<void> unlock(String entityId, {Duration timeout = vehicleTimeout}) =>
