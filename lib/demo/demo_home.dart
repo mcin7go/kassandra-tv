@@ -332,7 +332,16 @@ class DemoHome {
         }
       } else {
         final cur = double.tryParse(e.state);
-        if (cur == null || e.unit != '°C') {
+        final unit = e.unit;
+        if (cur != null && unit == 'W') {
+          for (var t = start; t.isBefore(end); t = t.add(const Duration(minutes: 15))) {
+            series.add({
+              'entity_id': id,
+              'state': _powerWave(id, cur, t, now, seed).toStringAsFixed(0),
+              'last_changed': t.toUtc().toIso8601String(),
+            });
+          }
+        } else if (cur == null || unit != '°C') {
           series.add({'entity_id': id, 'state': e.state, 'last_changed': now.toUtc().toIso8601String()});
         } else {
           for (var t = start; t.isBefore(end); t = t.add(step)) {
@@ -348,6 +357,22 @@ class DemoHome {
       out.add(series);
     }
     return out;
+  }
+
+  /// Daytime PV / grid / battery-ish curve ending near [current].
+  static double _powerWave(String id, double current, DateTime t, DateTime now, double seed) {
+    final hour = t.hour + t.minute / 60;
+    final sun = hour < 6 || hour > 20 ? 0.05 : math.sin((hour - 6) / 14 * math.pi).clamp(0.0, 1.0);
+    final noise = 0.08 * math.sin(t.millisecondsSinceEpoch / 600000 + seed * 9);
+    if (id.contains('battery') || id.contains('akumulator')) {
+      final charge = hour >= 10 && hour <= 15 ? current.abs() * (0.4 + sun * 0.5) : -current.abs() * 0.35 * (1 - sun);
+      return charge + current * noise;
+    }
+    if (id.contains('power_meter') || id.contains('grid') || id.contains('siec') || id.contains('pomiar_mocy')) {
+      // Positive = export when sun is high.
+      return current.sign * (current.abs() * (0.3 + sun * 0.9) + current.abs() * noise);
+    }
+    return (current.abs() * (0.15 + sun * 0.95) * (1 + noise)).clamp(0.0, current.abs() * 1.2);
   }
 
   /// Daily rhythm plus a slow drift, anchored so the series ends at the current value.
