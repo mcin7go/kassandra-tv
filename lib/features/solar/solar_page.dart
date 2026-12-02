@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:kassandra_android_tv/shared/shared.dart';
 
 import '../ha_panel.dart';
@@ -8,7 +9,7 @@ import 'solar_chart.dart';
 import 'solar_history.dart';
 import 'solar_ids.dart';
 
-/// Solar panel: live watts, today's power chart, inverter / strings / grid metrics.
+/// Solar panel: live watts KPIs + three metric cards; today's chart opens on demand.
 class SolarPage extends StatefulWidget {
   final HaReader? ha;
 
@@ -45,12 +46,25 @@ class _SolarPageState extends State<SolarPage> {
     super.dispose();
   }
 
+  void _openChart(BuildContext context) {
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: true,
+        pageBuilder: (context, animation, secondaryAnimation) => _SolarChartPage(
+          history: _history,
+          onRefresh: _loadHistory,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => haLoadingOr(widget.ha, (reader) {
     return _SolarBody(
       ha: reader,
       history: _history,
       onRefreshHistory: _loadHistory,
+      onOpenChart: () => _openChart(context),
     );
   });
 }
@@ -73,8 +87,9 @@ class _SolarBody extends StatelessWidget {
   final HaReader ha;
   final SolarHistory? history;
   final Future<void> Function()? onRefreshHistory;
+  final VoidCallback? onOpenChart;
 
-  const _SolarBody({required this.ha, this.history, this.onRefreshHistory});
+  const _SolarBody({required this.ha, this.history, this.onRefreshHistory, this.onOpenChart});
 
   _Reading _read(String id, {int digits = 0, String? unit}) {
     final ent = ha.entities[id];
@@ -100,13 +115,22 @@ class _SolarBody extends StatelessWidget {
     final v = double.tryParse(raw);
     if (v == null) return _Reading(raw, unit: unit ?? entityUnit, live: live, at: at);
     final shownUnit = unit ?? entityUnit;
-    final d = (shownUnit == 'W' || shownUnit == 'V' || shownUnit == 'A') && digits == 0 ? 0 : digits;
+    // HA sometimes reports power already in kW — always show watts for power.
+    var value = v;
+    var outUnit = shownUnit;
+    if (shownUnit == 'W' || shownUnit?.toLowerCase() == 'w') {
+      outUnit = 'W';
+    } else if (shownUnit == 'kW' || shownUnit?.toLowerCase() == 'kw') {
+      value = v * 1000;
+      outUnit = 'W';
+    }
+    final d = (outUnit == 'W' || outUnit == 'V' || outUnit == 'A') && digits == 0 ? 0 : digits;
     return _Reading(
-      v.toStringAsFixed(d).replaceAll('.', I18n.decimal),
-      unit: shownUnit,
+      value.toStringAsFixed(d).replaceAll('.', I18n.decimal),
+      unit: outUnit,
       live: live,
       at: at,
-      number: v,
+      number: value,
     );
   }
 
@@ -194,13 +218,6 @@ class _SolarBody extends StatelessWidget {
     final live = ha.available(SolarIds.powerAc) || ha.available(SolarIds.powerDc) || ha.available(SolarIds.gridPower);
     final hasData = daily.display != '—' || powerAc.display != '—' || house.display != '—';
     final freshAt = house.at ?? powerAc.at ?? gridPower.at;
-    final now = DateTime.now();
-    final dayStart = DateTime(now.year, now.month, now.day);
-    final series = history?.series ?? const <String, List<SolarPoint>>{};
-    final chartPv = series[SolarIds.powerAc] ?? const <SolarPoint>[];
-    final chartGrid = series[SolarIds.gridPower] ?? const <SolarPoint>[];
-    final chartBatt = series[SolarIds.battPower] ?? const <SolarPoint>[];
-    final hasChart = chartPv.isNotEmpty || chartGrid.isNotEmpty || chartBatt.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -212,7 +229,7 @@ class _SolarBody extends StatelessWidget {
                 icon: Icons.home_outlined,
                 label: tr('Zużycie domu'),
                 value: house.display,
-                unit: house.unit,
+                unit: 'W',
                 sub: _freshness(live && house.live, freshAt),
                 color: live ? k.ok : (hasData ? k.warning : k.secondaryLabel),
               ),
@@ -223,9 +240,9 @@ class _SolarBody extends StatelessWidget {
                 icon: Icons.solar_power,
                 label: tr('Moc PV (AC)'),
                 value: powerAc.display,
-                unit: powerAc.unit,
+                unit: 'W',
                 sub: live
-                    ? tr('na żywo · DC {power} {unit}', {'power': powerDc.display, 'unit': powerDc.unit ?? 'W'})
+                    ? tr('na żywo · DC {power} {unit}', {'power': powerDc.display, 'unit': 'W'})
                     : (powerAc.sub ?? tr('ostatni pomiar')),
                 color: live ? k.ok : null,
               ),
@@ -236,7 +253,7 @@ class _SolarBody extends StatelessWidget {
                 icon: Icons.electrical_services,
                 label: tr('Sieć'),
                 value: gridPower.display,
-                unit: gridPower.unit,
+                unit: 'W',
                 sub: _gridSub(gridPower),
               ),
             ),
@@ -254,64 +271,6 @@ class _SolarBody extends StatelessWidget {
         ),
         const SizedBox(height: KTv.section),
         Expanded(
-          flex: 5,
-          child: TvCard(
-            padding: const EdgeInsets.fromLTRB(28, 20, 28, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    TvSectionTitle(tr('Moc dziś · W')),
-                    const Spacer(),
-                    _legend(context, k.ok, tr('PV')),
-                    const SizedBox(width: 16),
-                    _legend(context, k.accent, tr('Sieć')),
-                    const SizedBox(width: 16),
-                    _legend(context, KTv.cool, tr('Bateria')),
-                    const SizedBox(width: 20),
-                    TvActionButton(
-                      icon: Icons.sync,
-                      label: history?.loading == true ? tr('Ładowanie…') : tr('Odśwież historię'),
-                      autofocus: true,
-                      onPressed: history?.loading == true ? null : () => onRefreshHistory?.call(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: hasChart
-                      ? SolarPowerChart(
-                          pv: chartPv,
-                          grid: chartGrid,
-                          batt: chartBatt,
-                          dayStart: dayStart,
-                          now: now,
-                        )
-                      : Center(
-                          child: Text(
-                            history?.loading == true
-                                ? tr('Ładowanie…')
-                                : (history?.error ?? tr('Brak historii mocy dziś')),
-                            style: context.text.bodyMedium,
-                          ),
-                        ),
-                ),
-                if (history?.fetchedAt != null)
-                  Text(
-                    tr('Historia: {length} sensorów · dziś {points} pkt', {
-                      'length': history!.last.length,
-                      'points': chartPv.length + chartGrid.length + chartBatt.length,
-                    }),
-                    style: context.text.labelSmall,
-                  ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: KTv.section),
-        Expanded(
-          flex: 4,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -321,20 +280,20 @@ class _SolarBody extends StatelessWidget {
                   aside: live ? tr('online') : (hasData ? tr('ostatnie dane') : tr('brak')),
                   child: Column(
                     children: [
-                      _metric(context, tr('Dziś (kWh)'), daily),
-                      const SizedBox(height: 8),
+                      _metric(context, tr('Dziś'), daily),
+                      const SizedBox(height: 10),
                       _metric(context, tr('Miesiąc'), monthly),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       _metric(context, tr('Rok'), yearly),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       _metric(context, tr('Łącznie'), total),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       _metric(context, tr('Sprawność'), eff),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       _metric(context, tr('Temp. wewn.'), temp),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       _metric(context, tr('Stan'), status),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       _metric(context, tr('PV łącze'), pvLink),
                       const Spacer(),
                       Text((Home.config.solar ?? const SolarSetup({})).source, style: context.text.labelSmall),
@@ -346,23 +305,44 @@ class _SolarBody extends StatelessWidget {
               Expanded(
                 child: TvCard(
                   title: tr('Stringi / DC'),
-                  aside: powerDc.display == '—' ? null : '${powerDc.display} ${powerDc.unit}',
+                  aside: powerDc.display == '—' ? null : '${powerDc.display} W',
                   child: Column(
                     children: [
                       _metric(context, tr('Moc DC'), powerDc),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       _metric(context, tr('PV1 prąd'), pv1a),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       _metric(context, tr('PV2 napięcie'), pv2v),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       _metric(context, tr('PV2 prąd'), pv2a),
                       const Spacer(),
-                      TvStatusChip(
-                        icon: live ? Icons.cloud_done : Icons.history,
-                        label: tr('Łącze'),
-                        value: _freshness(live, freshAt),
-                        color: live ? k.ok : k.warning,
+                      TvActionButton(
+                        icon: Icons.show_chart,
+                        label: tr('Wykres dziś'),
+                        autofocus: true,
+                        onPressed: onOpenChart,
                       ),
+                      const SizedBox(height: 10),
+                      TvActionButton(
+                        icon: Icons.sync,
+                        label: history?.loading == true ? tr('Ładowanie…') : tr('Odśwież historię'),
+                        onPressed: history?.loading == true ? null : () => onRefreshHistory?.call(),
+                      ),
+                      if (history?.error != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          history!.error!,
+                          style: context.text.labelSmall?.copyWith(color: k.danger),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ] else if (history?.fetchedAt != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          tr('Historia: {length} sensorów', {'length': history!.last.length}),
+                          style: context.text.labelSmall,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -374,33 +354,51 @@ class _SolarBody extends StatelessWidget {
                   aside: meterStatus.display == '—' ? null : meterStatus.display,
                   child: Column(
                     children: [
-                      _metric(context, tr('Moc licznika (eksport+/import−)'), gridPower),
-                      const SizedBox(height: 8),
-                      if (_configured(SolarIds.gridImport)) ...[
-                        _metric(context, tr('Pobrane z sieci (W)'), gridImport),
-                        const SizedBox(height: 8),
-                      ],
-                      _metric(context, tr('Pobór dziś (kWh)'), gridDay),
-                      const SizedBox(height: 8),
-                      _metric(context, tr('Zużycie licznik'), meterUse),
-                      const SizedBox(height: 8),
-                      _metric(context, tr('Eksport licznik'), meterExport),
-                      const SizedBox(height: 8),
-                      _metric(context, tr('Aku moc'), battPower),
-                      if (_configured(SolarIds.battPackPower) && battPack.display != '—') ...[
-                        const SizedBox(height: 8),
-                        _metric(context, tr('Aku pack moc'), battPack),
-                      ],
-                      const SizedBox(height: 8),
-                      _metric(context, tr('Aku ładowanie dziś'), battCharge),
-                      const SizedBox(height: 8),
-                      _metric(context, tr('Aku rozładowanie'), battDischarge),
-                      const Spacer(),
-                      TvStatusChip(
-                        icon: Icons.solar_power,
-                        label: tr('Źródło'),
-                        value: tr('Solary HA'),
-                        color: k.accent,
+                      Expanded(
+                        child: ListView(
+                          children: [
+                            _metric(context, tr('Moc licznika'), gridPower),
+                            const SizedBox(height: 10),
+                            if (_configured(SolarIds.gridImport)) ...[
+                              _metric(context, tr('Pobrane z sieci'), gridImport),
+                              const SizedBox(height: 10),
+                            ],
+                            _metric(context, tr('Dzienny pobór'), gridDay),
+                            const SizedBox(height: 10),
+                            _metric(context, tr('Zużycie licznik'), meterUse),
+                            const SizedBox(height: 10),
+                            _metric(context, tr('Eksport licznik'), meterExport),
+                            const SizedBox(height: 10),
+                            _metric(context, tr('Aku moc'), battPower),
+                            if (_configured(SolarIds.battPackPower)) ...[
+                              const SizedBox(height: 10),
+                              _metric(context, tr('Aku pack moc'), battPack),
+                            ],
+                            const SizedBox(height: 10),
+                            _metric(context, tr('Aku ładowanie dziś'), battCharge),
+                            const SizedBox(height: 10),
+                            _metric(context, tr('Aku rozładowanie'), battDischarge),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          TvStatusChip(
+                            icon: Icons.solar_power,
+                            label: tr('Źródło'),
+                            value: tr('Solary HA'),
+                            color: k.accent,
+                          ),
+                          TvStatusChip(
+                            icon: live ? Icons.cloud_done : Icons.history,
+                            label: tr('Łącze'),
+                            value: _freshness(live, freshAt),
+                            color: live ? k.ok : k.warning,
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -413,23 +411,12 @@ class _SolarBody extends StatelessWidget {
     );
   }
 
-  Widget _legend(BuildContext context, Color color, String label) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(width: 14, height: 14, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 8),
-        Text(label, style: context.text.labelMedium),
-      ],
-    );
-  }
-
   Widget _metric(BuildContext context, String label, _Reading r) {
     final t = context.text;
     final k = context.k;
     return Container(
-      height: 44,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      height: 52,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: k.cardElevated,
         borderRadius: BorderRadius.circular(KTv.radiusSm),
@@ -440,7 +427,7 @@ class _SolarBody extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: t.titleMedium?.copyWith(color: r.live ? k.secondaryLabel : k.tertiaryLabel, fontSize: 18),
+              style: t.titleMedium?.copyWith(color: r.live ? k.secondaryLabel : k.tertiaryLabel),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -448,7 +435,7 @@ class _SolarBody extends StatelessWidget {
           Flexible(
             child: Text(
               r.unit == null ? r.display : '${r.display} ${r.unit}',
-              style: t.headlineSmall?.copyWith(color: r.live ? k.label : k.warning, fontSize: 22),
+              style: t.headlineSmall?.copyWith(color: r.live ? k.label : k.warning),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.right,
@@ -456,6 +443,107 @@ class _SolarBody extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Full-screen today's power chart (opened from PV tab).
+class _SolarChartPage extends StatefulWidget {
+  final SolarHistory? history;
+  final Future<void> Function()? onRefresh;
+
+  const _SolarChartPage({this.history, this.onRefresh});
+
+  @override
+  State<_SolarChartPage> createState() => _SolarChartPageState();
+}
+
+class _SolarChartPageState extends State<_SolarChartPage> {
+  Future<void> _refresh() async {
+    await widget.onRefresh?.call();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.k;
+    final now = DateTime.now();
+    final dayStart = DateTime(now.year, now.month, now.day);
+    final series = widget.history?.series ?? const <String, List<SolarPoint>>{};
+    final pv = series[SolarIds.powerAc] ?? const <SolarPoint>[];
+    final grid = series[SolarIds.gridPower] ?? const <SolarPoint>[];
+    final batt = series[SolarIds.battPower] ?? const <SolarPoint>[];
+    final loading = widget.history?.loading == true;
+    final error = widget.history?.error;
+    final hasChart = pv.isNotEmpty || grid.isNotEmpty || batt.isNotEmpty;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop(),
+        const SingleActivator(LogicalKeyboardKey.goBack): () => Navigator.of(context).maybePop(),
+        const SingleActivator(LogicalKeyboardKey.browserBack): () => Navigator.of(context).maybePop(),
+      },
+      child: Scaffold(
+        backgroundColor: k.background,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(KTv.safeX, KTv.safeY, KTv.safeX, KTv.safeY),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    TvActionButton(
+                      icon: Icons.arrow_back,
+                      label: tr('Wstecz'),
+                      autofocus: true,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    const SizedBox(width: 20),
+                    TvSectionTitle(tr('Moc dziś · W')),
+                    const Spacer(),
+                    _legend(context, k.ok, tr('PV')),
+                    const SizedBox(width: 16),
+                    _legend(context, k.accent, tr('Sieć')),
+                    const SizedBox(width: 16),
+                    _legend(context, KTv.cool, tr('Bateria')),
+                    const SizedBox(width: 20),
+                    TvActionButton(
+                      icon: Icons.sync,
+                      label: loading ? tr('Ładowanie…') : tr('Odśwież historię'),
+                      onPressed: loading ? null : _refresh,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: KTv.section),
+                Expanded(
+                  child: TvCard(
+                    padding: const EdgeInsets.fromLTRB(28, 20, 28, 20),
+                    child: hasChart
+                        ? SolarPowerChart(pv: pv, grid: grid, batt: batt, dayStart: dayStart, now: now)
+                        : Center(
+                            child: Text(
+                              loading ? tr('Ładowanie…') : (error ?? tr('Brak historii mocy dziś')),
+                              style: context.text.bodyMedium,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _legend(BuildContext context, Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 14, height: 14, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 8),
+        Text(label, style: context.text.labelMedium),
+      ],
     );
   }
 }

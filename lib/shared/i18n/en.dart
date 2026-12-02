@@ -264,6 +264,7 @@ const kEnglish = <String, String>{
   'Moc PV (AC)': 'PV power (AC)',
   'Zużycie domu': 'House load',
   'Moc dziś · W': 'Power today · W',
+  'Wykres dziś': "Today's chart",
   'Brak historii mocy dziś': 'No power history for today',
   'Live · {seconds} s temu': 'Live · {seconds} s ago',
   'Live · {ago}': 'Live · {ago}',
